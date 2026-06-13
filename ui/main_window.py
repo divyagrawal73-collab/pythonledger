@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 from database import get_connection
+from ui.parties import PartiesWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -35,6 +36,8 @@ class MainWindow(QMainWindow):
         # Content area
         self.stack = QStackedWidget()
         layout.addWidget(self.stack)
+        from ui.parties import PartiesWidget
+        self.stack.addWidget(PartiesWidget())
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
@@ -47,5 +50,4 @@ class MainWindow(QMainWindow):
             self.business_label.setText(row["business_name"])
 
     def switch_screen(self, index):
-        # Placeholder — screens added in later tasks
-        pass
+        self.stack.setCurrentIndex(index)
