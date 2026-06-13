@@ -6,6 +6,7 @@ from PyQt6.QtCore import Qt
 from database import get_connection
 from ui.parties import PartiesWidget
 from ui.sales import SalesWidget
+from ui.purchases import PurchasesWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -39,6 +40,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.stack)
         self.stack.addWidget(PartiesWidget())  # 0: Parties
         self.stack.addWidget(SalesWidget())    # 1: Sales
+        self.stack.insertWidget(3, PurchasesWidget())  # 3: Purchases
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
