@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QListWidget, QStackedWidget, QLabel, QFrame
+    QListWidget, QStackedWidget, QLabel, QFrame, QPushButton
 )
 from PyQt6.QtCore import Qt
 from database import get_connection
@@ -10,6 +10,7 @@ from ui.purchases import PurchasesWidget
 from ui.payments import PaymentsWidget
 from ui.dashboard import DashboardWidget
 from ui.reports import ReportsWidget
+from ui.settings import SettingsWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -36,6 +37,10 @@ class MainWindow(QMainWindow):
         self.menu_list.currentIndexChanged.connect(self.switch_screen)
         sidebar_layout.addWidget(self.menu_list)
 
+        settings_btn = QPushButton("Settings")
+        settings_btn.clicked.connect(self.switch_to_settings)
+        sidebar_layout.addWidget(settings_btn)
+
         layout.addWidget(sidebar)
 
         # Content area
@@ -49,6 +54,8 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(PurchasesWidget())      # 3: Purchases
         self.stack.addWidget(PaymentsWidget())       # 4: Payments
         self.stack.addWidget(ReportsWidget())        # 5: Reports
+        self.settings_widget = SettingsWidget(main_window=self)
+        self.stack.addWidget(self.settings_widget)   # 6: Settings
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
@@ -62,3 +69,6 @@ class MainWindow(QMainWindow):
 
     def switch_screen(self, index):
         self.stack.setCurrentIndex(index)
+
+    def switch_to_settings(self):
+        self.stack.setCurrentIndex(6)
