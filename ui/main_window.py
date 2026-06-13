@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from database import get_connection
 from ui.parties import PartiesWidget
+from ui.sales import SalesWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -36,8 +37,8 @@ class MainWindow(QMainWindow):
         # Content area
         self.stack = QStackedWidget()
         layout.addWidget(self.stack)
-        from ui.parties import PartiesWidget
-        self.stack.addWidget(PartiesWidget())
+        self.stack.addWidget(PartiesWidget())  # 0: Parties
+        self.stack.addWidget(SalesWidget())    # 1: Sales
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
