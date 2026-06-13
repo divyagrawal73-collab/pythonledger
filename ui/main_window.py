@@ -1,0 +1,51 @@
+from PyQt6.QtWidgets import (
+    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
+    QListWidget, QStackedWidget, QLabel, QFrame
+)
+from PyQt6.QtCore import Qt
+from database import get_connection
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Business Ledger")
+        self.setMinimumSize(1000, 600)
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QHBoxLayout(central)
+
+        # Sidebar
+        sidebar = QFrame()
+        sidebar.setFixedWidth(200)
+        sidebar_layout = QVBoxLayout(sidebar)
+
+        self.business_label = QLabel()
+        self.business_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.business_label.setStyleSheet("font-weight: bold; font-size: 14px; padding: 10px;")
+        sidebar_layout.addWidget(self.business_label)
+
+        self.menu_list = QListWidget()
+        self.menu_list.addItems(["Dashboard", "Parties", "Sales", "Purchases", "Payments", "Reports"])
+        self.menu_list.currentIndexChanged.connect(self.switch_screen)
+        sidebar_layout.addWidget(self.menu_list)
+
+        layout.addWidget(sidebar)
+
+        # Content area
+        self.stack = QStackedWidget()
+        layout.addWidget(self.stack)
+
+        self.load_business_name()
+        self.menu_list.setCurrentRow(0)
+
+    def load_business_name(self):
+        conn = get_connection()
+        row = conn.execute("SELECT business_name FROM settings WHERE id=1").fetchone()
+        conn.close()
+        if row:
+            self.business_label.setText(row["business_name"])
+
+    def switch_screen(self, index):
+        # Placeholder — screens added in later tasks
+        pass
