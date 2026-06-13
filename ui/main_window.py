@@ -8,6 +8,7 @@ from ui.parties import PartiesWidget
 from ui.sales import SalesWidget
 from ui.purchases import PurchasesWidget
 from ui.payments import PaymentsWidget
+from ui.dashboard import DashboardWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -39,10 +40,13 @@ class MainWindow(QMainWindow):
         # Content area
         self.stack = QStackedWidget()
         layout.addWidget(self.stack)
-        self.stack.addWidget(PartiesWidget())  # 0: Parties
-        self.stack.addWidget(SalesWidget())    # 1: Sales
-        self.stack.insertWidget(3, PurchasesWidget())  # 3: Purchases
-        self.stack.insertWidget(4, PaymentsWidget())  # 4: Payments
+
+        self.dashboard_widget = DashboardWidget()
+        self.stack.addWidget(self.dashboard_widget)  # 0: Dashboard
+        self.stack.addWidget(PartiesWidget())        # 1: Parties
+        self.stack.addWidget(SalesWidget())          # 2: Sales
+        self.stack.addWidget(PurchasesWidget())      # 3: Purchases
+        self.stack.addWidget(PaymentsWidget())       # 4: Payments
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
