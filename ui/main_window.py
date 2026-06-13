@@ -34,7 +34,7 @@ class MainWindow(QMainWindow):
 
         self.menu_list = QListWidget()
         self.menu_list.addItems(["Dashboard", "Parties", "Sales", "Purchases", "Payments", "Reports"])
-        self.menu_list.currentIndexChanged.connect(self.switch_screen)
+        self.menu_list.currentRowChanged.connect(self.switch_screen)
         sidebar_layout.addWidget(self.menu_list)
 
         settings_btn = QPushButton("Settings")

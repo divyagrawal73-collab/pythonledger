@@ -37,8 +37,9 @@ class PaymentsWidget(QWidget):
     def load_payments(self):
         conn = get_connection()
         rows = conn.execute(
-            """SELECT py.*, p.name as party_name FROM payments py
+            """SELECT py.*, p.name as party_name, t.type as tx_type FROM payments py
                JOIN parties p ON py.party_id = p.id
+               LEFT JOIN transactions t ON py.transaction_id = t.id
                ORDER BY py.date DESC"""
         ).fetchall()
         conn.close()
@@ -47,7 +48,9 @@ class PaymentsWidget(QWidget):
         for i, row in enumerate(rows):
             self.table.setItem(i, 0, QTableWidgetItem(row["date"]))
             self.table.setItem(i, 1, QTableWidgetItem(row["party_name"]))
-            self.table.setItem(i, 2, QTableWidgetItem(row.get("type", "")))
+            tx_type = row["tx_type"] if row["tx_type"] else ""
+            display_type = tx_type.replace("_", " ").title() if tx_type else ""
+            self.table.setItem(i, 2, QTableWidgetItem(display_type))
             self.table.setItem(i, 3, QTableWidgetItem(format_currency(row["amount"])))
             self.table.setItem(i, 4, QTableWidgetItem(row["mode"] or ""))
             self.table.setItem(i, 5, QTableWidgetItem(row["reference"] or ""))

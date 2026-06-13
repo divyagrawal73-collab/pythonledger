@@ -31,7 +31,7 @@ class TransactionItem:
 @dataclass
 class Payment:
     id: Optional[int] = None
-    transaction_id: int = 0
+    transaction_id: Optional[int] = None
     party_id: int = 0
     amount: float = 0.0
     date: str = ""
