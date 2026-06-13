@@ -9,6 +9,7 @@ from ui.sales import SalesWidget
 from ui.purchases import PurchasesWidget
 from ui.payments import PaymentsWidget
 from ui.dashboard import DashboardWidget
+from ui.reports import ReportsWidget
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -47,6 +48,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(SalesWidget())          # 2: Sales
         self.stack.addWidget(PurchasesWidget())      # 3: Purchases
         self.stack.addWidget(PaymentsWidget())       # 4: Payments
+        self.stack.addWidget(ReportsWidget())        # 5: Reports
 
         self.load_business_name()
         self.menu_list.setCurrentRow(0)
