@@ -15,18 +15,23 @@ class PartiesWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         # Search and buttons
         top_bar = QHBoxLayout()
+        top_bar.setSpacing(12)
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search parties...")
         self.search_input.textChanged.connect(self.filter_parties)
+        self.search_input.setFixedWidth(300)
         top_bar.addWidget(self.search_input)
 
         add_btn = QPushButton("Add Party")
         add_btn.clicked.connect(self.add_party)
         top_bar.addWidget(add_btn)
 
+        top_bar.addStretch()
         layout.addLayout(top_bar)
 
         # Party table
@@ -37,6 +42,7 @@ class PartiesWidget(QWidget):
         self.table.setColumnHidden(4, True)  # Hide ID column
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
         self.table.doubleClicked.connect(self.view_ledger)
         layout.addWidget(self.table)
 
@@ -85,8 +91,11 @@ class PartyDialog(QDialog):
         self.setMinimumWidth(400)
 
         layout = QFormLayout(self)
+        layout.setSpacing(12)
+        layout.setContentsMargins(24, 24, 24, 24)
 
         self.name_input = QLineEdit()
+        self.name_input.setPlaceholderText("Enter party name")
         layout.addRow("Name:", self.name_input)
 
         self.type_combo = QComboBox()
@@ -94,13 +103,16 @@ class PartyDialog(QDialog):
         layout.addRow("Type:", self.type_combo)
 
         self.phone_input = QLineEdit()
+        self.phone_input.setPlaceholderText("Phone number")
         layout.addRow("Phone:", self.phone_input)
 
         self.address_input = QLineEdit()
+        self.address_input.setPlaceholderText("Address")
         layout.addRow("Address:", self.address_input)
 
         self.balance_input = QDoubleSpinBox()
         self.balance_input.setRange(-999999999, 999999999)
+        self.balance_input.setPrefix("₹ ")
         layout.addRow("Opening Balance:", self.balance_input)
 
         if party_id:
@@ -152,6 +164,8 @@ class PartyLedgerWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         # Header
         conn = get_connection()
@@ -160,16 +174,17 @@ class PartyLedgerWidget(QWidget):
 
         header = QHBoxLayout()
         name_label = QLabel(f"<b>{party['name']}</b>")
-        name_label.setStyleSheet("font-size: 16px;")
+        name_label.setObjectName("heading")
         header.addWidget(name_label)
 
         balance = get_party_balance(self.party_id)
         balance_label = QLabel(f"Balance: {format_currency(balance)}")
-        balance_label.setStyleSheet("font-size: 14px; color: green;" if balance >= 0 else "color: red;")
+        balance_label.setObjectName("subheading")
         header.addWidget(balance_label)
         header.addStretch()
 
         back_btn = QPushButton("Back")
+        back_btn.setProperty("class", "secondary")
         back_btn.clicked.connect(self.go_back)
         header.addWidget(back_btn)
         layout.addLayout(header)
@@ -180,6 +195,7 @@ class PartyLedgerWidget(QWidget):
         self.table.setHorizontalHeaderLabels(["Date", "Type", "Description", "Debit", "Credit", "Balance"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_ledger()

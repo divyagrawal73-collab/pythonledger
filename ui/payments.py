@@ -15,6 +15,8 @@ class PaymentsWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         top_bar = QHBoxLayout()
         top_bar.addStretch()
@@ -30,6 +32,7 @@ class PaymentsWidget(QWidget):
         self.table.setColumnHidden(6, True)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_payments()
@@ -71,8 +74,11 @@ class PaymentDialog(QDialog):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         form = QFormLayout()
+        form.setSpacing(12)
 
         self.party_combo = QComboBox()
         conn = get_connection()
@@ -85,6 +91,7 @@ class PaymentDialog(QDialog):
         form.addRow("Party:", self.party_combo)
 
         self.balance_label = QLabel("Balance: ₹0.00")
+        self.balance_label.setObjectName("subheading")
         form.addRow("Balance:", self.balance_label)
 
         self.type_received = QRadioButton("Payment Received (from customer)")

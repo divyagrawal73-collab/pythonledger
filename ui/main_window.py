@@ -21,15 +21,20 @@ class MainWindow(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         layout = QHBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
 
         # Sidebar
         sidebar = QFrame()
-        sidebar.setFixedWidth(200)
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(220)
         sidebar_layout = QVBoxLayout(sidebar)
+        sidebar_layout.setContentsMargins(0, 0, 0, 0)
+        sidebar_layout.setSpacing(0)
 
         self.business_label = QLabel()
+        self.business_label.setObjectName("businessLabel")
         self.business_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.business_label.setStyleSheet("font-weight: bold; font-size: 14px; padding: 10px;")
         sidebar_layout.addWidget(self.business_label)
 
         self.menu_list = QListWidget()
@@ -37,7 +42,10 @@ class MainWindow(QMainWindow):
         self.menu_list.currentRowChanged.connect(self.switch_screen)
         sidebar_layout.addWidget(self.menu_list)
 
+        sidebar_layout.addStretch()
+
         settings_btn = QPushButton("Settings")
+        settings_btn.setObjectName("settingsBtn")
         settings_btn.clicked.connect(self.switch_to_settings)
         sidebar_layout.addWidget(settings_btn)
 

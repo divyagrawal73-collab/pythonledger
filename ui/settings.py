@@ -1,5 +1,5 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QFormLayout, QLineEdit, QPushButton, QMessageBox
+    QWidget, QVBoxLayout, QFormLayout, QLineEdit, QPushButton, QMessageBox, QLabel
 )
 from database import get_connection
 
@@ -12,19 +12,30 @@ class SettingsWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+
+        header = QLabel("Business Settings")
+        header.setObjectName("heading")
+        layout.addWidget(header)
 
         form = QFormLayout()
+        form.setSpacing(12)
 
         self.business_name_input = QLineEdit()
+        self.business_name_input.setPlaceholderText("Your business name")
         form.addRow("Business Name:", self.business_name_input)
 
         self.address_input = QLineEdit()
+        self.address_input.setPlaceholderText("Business address")
         form.addRow("Address:", self.address_input)
 
         self.phone_input = QLineEdit()
+        self.phone_input.setPlaceholderText("Contact phone number")
         form.addRow("Phone:", self.phone_input)
 
         self.gst_number_input = QLineEdit()
+        self.gst_number_input.setPlaceholderText("GST number (optional)")
         form.addRow("GST Number:", self.gst_number_input)
 
         layout.addLayout(form)

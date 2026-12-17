@@ -11,47 +11,43 @@ class DashboardWidget(QWidget):
     def __init__(self):
         super().__init__()
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(20)
 
         # Top section - Today's Summary
-        summary_frame = QFrame()
-        summary_frame.setStyleSheet("QFrame { background-color: #f0f0f0; border-radius: 8px; padding: 10px; }")
-        summary_layout = QHBoxLayout(summary_frame)
+        summary_layout = QHBoxLayout()
+        summary_layout.setSpacing(16)
 
         self.cards = {}
         card_configs = [
-            ("Today's Sales", "#2196F3"),
-            ("Today's Purchases", "#FF9800"),
-            ("Payments Received", "#4CAF50"),
-            ("Payments Made", "#F44336"),
+            ("Today's Sales", "summary-card-blue"),
+            ("Today's Purchases", "summary-card-orange"),
+            ("Payments Received", "summary-card-green"),
+            ("Payments Made", "summary-card-red"),
         ]
-        for title, color in card_configs:
+        for title, color_class in card_configs:
             card = QFrame()
-            card.setStyleSheet(f"""
-                QFrame {{
-                    background-color: {color};
-                    border-radius: 6px;
-                    padding: 15px;
-                }}
-                QLabel {{
-                    color: white;
-                }}
-            """)
+            card.setProperty("class", f"summary-card {color_class}")
+            card.setMinimumHeight(100)
             card_layout = QVBoxLayout(card)
+            card_layout.setContentsMargins(20, 16, 20, 16)
+            card_layout.setSpacing(8)
+
             title_label = QLabel(title)
-            title_label.setStyleSheet("font-size: 12px; font-weight: bold; background: transparent;")
+            title_label.setProperty("class", "card-title")
             amount_label = QLabel("₹0.00")
-            amount_label.setStyleSheet("font-size: 20px; font-weight: bold; background: transparent;")
-            amount_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            amount_label.setProperty("class", "card-amount")
+            amount_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             card_layout.addWidget(title_label)
             card_layout.addWidget(amount_label)
             self.cards[title] = amount_label
             summary_layout.addWidget(card)
 
-        layout.addWidget(summary_frame)
+        layout.addLayout(summary_layout)
 
         # Middle section - Last 10 Transactions
         tx_label = QLabel("Last 10 Transactions")
-        tx_label.setStyleSheet("font-weight: bold; font-size: 14px; margin-top: 10px;")
+        tx_label.setObjectName("heading")
         layout.addWidget(tx_label)
 
         self.tx_table = QTableWidget()
@@ -61,11 +57,12 @@ class DashboardWidget(QWidget):
         self.tx_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.tx_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.tx_table.verticalHeader().setVisible(False)
+        self.tx_table.setAlternatingRowColors(True)
         layout.addWidget(self.tx_table)
 
         # Bottom section - Top 5 Outstanding Parties
         out_label = QLabel("Top 5 Outstanding Parties")
-        out_label.setStyleSheet("font-weight: bold; font-size: 14px; margin-top: 10px;")
+        out_label.setObjectName("heading")
         layout.addWidget(out_label)
 
         self.out_table = QTableWidget()
@@ -75,6 +72,7 @@ class DashboardWidget(QWidget):
         self.out_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.out_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.out_table.verticalHeader().setVisible(False)
+        self.out_table.setAlternatingRowColors(True)
         layout.addWidget(self.out_table)
 
         self.load_data()

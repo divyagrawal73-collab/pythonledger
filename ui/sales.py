@@ -16,9 +16,12 @@ class SalesWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         # Top bar with filters and new sale button
         top_bar = QHBoxLayout()
+        top_bar.setSpacing(12)
 
         self.from_date = QDateEdit()
         self.from_date.setCalendarPopup(True)
@@ -33,6 +36,7 @@ class SalesWidget(QWidget):
         top_bar.addWidget(self.to_date)
 
         self.filter_btn = QPushButton("Filter")
+        self.filter_btn.setProperty("class", "secondary")
         self.filter_btn.clicked.connect(self.load_sales)
         top_bar.addWidget(self.filter_btn)
 
@@ -52,6 +56,7 @@ class SalesWidget(QWidget):
         self.table.setColumnHidden(4, True)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_sales()
@@ -92,9 +97,12 @@ class BillDialog(QDialog):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         # Party and date
         form = QFormLayout()
+        form.setSpacing(12)
         self.party_combo = QComboBox()
         conn = get_connection()
         parties = conn.execute("SELECT id, name FROM parties ORDER BY name").fetchall()
@@ -116,16 +124,20 @@ class BillDialog(QDialog):
         self.items_table.setColumnCount(4)
         self.items_table.setHorizontalHeaderLabels(["Item Name", "Qty", "Rate", "Amount"])
         self.items_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.items_table.setAlternatingRowColors(True)
         self.items_table.cellChanged.connect(self.on_cell_changed)
         layout.addWidget(self.items_table)
 
         # Item buttons
         item_btns = QHBoxLayout()
+        item_btns.setSpacing(8)
         add_row_btn = QPushButton("Add Row")
+        add_row_btn.setProperty("class", "secondary")
         add_row_btn.clicked.connect(self.add_row)
         item_btns.addWidget(add_row_btn)
 
         remove_row_btn = QPushButton("Remove Row")
+        remove_row_btn.setProperty("class", "secondary")
         remove_row_btn.clicked.connect(self.remove_row)
         item_btns.addWidget(remove_row_btn)
 
@@ -135,7 +147,7 @@ class BillDialog(QDialog):
         # Total and notes
         bottom = QHBoxLayout()
         self.total_label = QLabel("Total: ₹0.00")
-        self.total_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.total_label.setObjectName("heading")
         bottom.addWidget(self.total_label)
         bottom.addStretch()
         layout.addLayout(bottom)

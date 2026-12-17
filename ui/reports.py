@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QFrame, QLabel,
     QTableWidget, QTableWidgetItem, QHeaderView, QComboBox,
-    QDateEdit, QGroupBox, QGridLayout
+    QDateEdit, QGridLayout
 )
 from PyQt6.QtCore import Qt, QDate
 from database import get_connection
@@ -15,9 +15,12 @@ class ReportsWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
 
         # Report type selector
         selector_layout = QHBoxLayout()
+        selector_layout.setSpacing(12)
         selector_layout.addWidget(QLabel("Report Type:"))
         self.report_combo = QComboBox()
         self.report_combo.addItems([
@@ -100,9 +103,11 @@ class DailySummaryWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
 
         # Date picker
         date_layout = QHBoxLayout()
+        date_layout.setSpacing(12)
         date_layout.addWidget(QLabel("Select Date:"))
         self.date_picker = QDateEdit()
         self.date_picker.setDate(QDate.currentDate())
@@ -113,41 +118,35 @@ class DailySummaryWidget(QWidget):
         layout.addLayout(date_layout)
 
         # Summary cards
-        summary_frame = QFrame()
-        summary_frame.setStyleSheet("QFrame { background-color: #f0f0f0; border-radius: 8px; padding: 10px; }")
-        summary_layout = QGridLayout(summary_frame)
+        summary_layout = QGridLayout()
+        summary_layout.setSpacing(16)
 
         self.cards = {}
         card_configs = [
-            ("Total Sales", "#2196F3", 0, 0),
-            ("Total Purchases", "#FF9800", 0, 1),
-            ("Payments Received", "#4CAF50", 1, 0),
-            ("Payments Made", "#F44336", 1, 1),
+            ("Total Sales", "summary-card-blue", 0, 0),
+            ("Total Purchases", "summary-card-orange", 0, 1),
+            ("Payments Received", "summary-card-green", 1, 0),
+            ("Payments Made", "summary-card-red", 1, 1),
         ]
-        for title, color, row, col in card_configs:
+        for title, color_class, row, col in card_configs:
             card = QFrame()
-            card.setStyleSheet(f"""
-                QFrame {{
-                    background-color: {color};
-                    border-radius: 6px;
-                    padding: 15px;
-                }}
-                QLabel {{
-                    color: white;
-                }}
-            """)
+            card.setProperty("class", f"summary-card {color_class}")
+            card.setMinimumHeight(100)
             card_layout = QVBoxLayout(card)
+            card_layout.setContentsMargins(20, 16, 20, 16)
+            card_layout.setSpacing(8)
+
             title_label = QLabel(title)
-            title_label.setStyleSheet("font-size: 12px; font-weight: bold; background: transparent;")
+            title_label.setProperty("class", "card-title")
             amount_label = QLabel("₹0.00")
-            amount_label.setStyleSheet("font-size: 20px; font-weight: bold; background: transparent;")
-            amount_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            amount_label.setProperty("class", "card-amount")
+            amount_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             card_layout.addWidget(title_label)
             card_layout.addWidget(amount_label)
             self.cards[title] = amount_label
             summary_layout.addWidget(card, row, col)
 
-        layout.addWidget(summary_frame)
+        layout.addLayout(summary_layout)
         layout.addStretch()
 
     def load_data(self):
@@ -192,9 +191,10 @@ class OutstandingBalancesWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
 
         header = QLabel("Parties with Outstanding Balances")
-        header.setStyleSheet("font-weight: bold; font-size: 14px;")
+        header.setObjectName("heading")
         layout.addWidget(header)
 
         self.table = QTableWidget()
@@ -204,6 +204,7 @@ class OutstandingBalancesWidget(QWidget):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.verticalHeader().setVisible(False)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_data()
@@ -239,9 +240,11 @@ class PartyLedgerReportWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
 
         # Party selector
         selector_layout = QHBoxLayout()
+        selector_layout.setSpacing(12)
         selector_layout.addWidget(QLabel("Select Party:"))
         self.party_combo = QComboBox()
         self.party_combo.currentIndexChanged.connect(self.load_ledger)
@@ -252,11 +255,11 @@ class PartyLedgerReportWidget(QWidget):
         # Party info
         info_layout = QHBoxLayout()
         self.name_label = QLabel()
-        self.name_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.name_label.setObjectName("heading")
         info_layout.addWidget(self.name_label)
 
         self.balance_label = QLabel()
-        self.balance_label.setStyleSheet("font-size: 14px;")
+        self.balance_label.setObjectName("subheading")
         info_layout.addWidget(self.balance_label)
         info_layout.addStretch()
         layout.addLayout(info_layout)
@@ -269,6 +272,7 @@ class PartyLedgerReportWidget(QWidget):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.verticalHeader().setVisible(False)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_parties()
@@ -293,9 +297,6 @@ class PartyLedgerReportWidget(QWidget):
         self.name_label.setText(party["name"])
         balance = get_party_balance(party_id)
         self.balance_label.setText(f"Balance: {format_currency(balance)}")
-        self.balance_label.setStyleSheet(
-            "font-size: 14px; color: green;" if balance >= 0 else "font-size: 14px; color: red;"
-        )
 
         transactions = conn.execute(
             "SELECT * FROM transactions WHERE party_id=? ORDER BY date",
@@ -341,9 +342,10 @@ class MonthlySummaryWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setSpacing(16)
 
         header = QLabel("Monthly Summary")
-        header.setStyleSheet("font-weight: bold; font-size: 14px;")
+        header.setObjectName("heading")
         layout.addWidget(header)
 
         self.table = QTableWidget()
@@ -353,6 +355,7 @@ class MonthlySummaryWidget(QWidget):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.verticalHeader().setVisible(False)
+        self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
 
         self.load_data()
